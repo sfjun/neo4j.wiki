@@ -243,3 +243,195 @@ UNWIND BB AS CC
 RETURN CC
 -> 목록으로 갔다가 개별행으로 갔다가 
 -> RETURN을 대신에 WITH로 받아서 재활용??
+
+WHERE
+=====
+예제생성
+CREATE (a:Swedish:Person { belt: 'white', name: 'Andy', age: 36 })-[:HAS_DOG { since: 2016 }]->(b:Dog { name: 'Andy' }), (a)-[:KNOWS { since: 1999 }]->(c:Person { email: 'peter_n@example.com', name: 'Peter', age: 35 })-[d:HAS_DOG { since: 2010 }]->(e:Dog { name: 'Fido' })-[:HAS_TOY]->(f:Toy { name: 'Banana' }), (c)-[g:HAS_DOG { since: 2018 }]->(h:Dog { name: 'Ozzy' }),(a)-[:KNOWS { since: 2012 }]->(i:Person { address: 'Sweden/Malmo', name: 'Timothy', age: 25 }) 
+->이중라벨은 붙여서 표기해야 한참 찾았네
+-----
+2.1. 부울 연산
+MATCH (n:Person)
+WHERE n.name = 'Peter' XOR (n.age < 30 AND n.name = 'Timothy') OR NOT (n.name = 'Timothy' OR n.name = 'Peter')
+RETURN n.name, n.age
+-> XOR, OR NOT 헤갈리지만
+
+-----
+2.2. 노드 레이블에서 필터링
+MATCH (n)
+WHERE n:Swedish
+RETURN n.name, n.age
+-> where 절에 n:Swedish =을 사용하는게 아니고...특이하네
+n.name	n.age
+"Andy"	36
+-----
+2.4. 관계 속성에 대한 필터링
+MATCH (n:Person)-[k:KNOWS]->(f)
+WHERE k.since < 2000
+RETURN f.name, f.age, f.email
+->
+f.name	f.age	f.email
+"Peter"	35	"peter_n@example.com"
+
+-----
+2.5. 동적으로 계산 된 노드 속성에 대한 필터링
+WITH 'AGE' AS propname
+MATCH (n:Person)
+WHERE n[toLower(propname)]< 30
+RETURN n.name, n.age
+->
+n.name	n.age
+"Timothy"	25
+->변수($~~)와는 다른 with로 동적 노드 속성 지정
+
+-----
+2.6. 속성 유무 확인
+MATCH (n:Person)
+WHERE EXISTS (n.belt)
+RETURN n.name, n.belt
+->
+n.name	n.belt
+"Andy"	"white"
+exists 없으면 (no changes, no records)
+
+-----
+3.1. 다음을 사용하여 접두사 문자열 검색STARTS WITH
+MATCH (n:Person)
+WHERE n.name STARTS WITH 'Pet'
+RETURN n.name, n.age
+---
+3.2. 다음을 사용하여 접미사 문자열 검색ENDS WITH
+MATCH (n:Person)
+WHERE n.name ENDS WITH 'ter'
+RETURN n.name, n.age
+---
+3.3. 다음을 사용하여 하위 문자열 검색CONTAINS
+MATCH (n:Person)
+WHERE n.name CONTAINS 'ete'
+RETURN n.name, n.age
+
+-----
+
+4.1. 정규식을 사용한 일치
+MATCH (n:Person)
+WHERE n.name =~ 'Tim.*'
+RETURN n.name, n.age
+->.이 중요
+n.name	n.age
+"Timothy"	25
+---
+MATCH (n:Person)
+WHERE n.email =~ '.*\\.com'
+RETURN n.name, n.age, n.email
+->왜 2개 이스케이프를 사용하는지?? .을 위한 한개만 있으면 되는거 아닌가?
+
+-----
+4.3. 대소 문자를 구분하지 않는 정규식
+MATCH (n:Person)
+WHERE n.name =~ '(?i)AND.*'
+RETURN n.name, n.age
+정규식 앞에를 추가 (?i)하면 전체식이 대소 문자를 구분하지 않습니다.
+
+-----
+5.1. 패턴 필터링
+MATCH (timothy:Person { name: 'Timothy' }),(other:Person)
+WHERE other.name IN ['Andy', 'Peter'] AND (timothy)<--(other)
+RETURN other.name, other.age
+->match에 한해서
+other.name	other.age
+"Andy"	36
+
+-----
+5.2. 다음을 사용하여 패턴 필터링NOT
+MATCH (person:Person),(peter:Person { name: 'Peter' })
+WHERE NOT (person)-->(peter)
+RETURN person.name, person.age
+-> match 에서 대상 지정됨
+person.name	person.age
+"Peter"	35
+"Timothy"	25
+
+-----
+5.3. 속성이있는 패턴 필터링
+MATCH (n:Person)
+WHERE (n)-[:KNOWS]-({ name: 'Timothy' })
+RETURN n.name, n.age
+->
+n.name	n.age
+"Andy"	36
+
+-----
+5.4. 관계 유형 필터링
+MATCH (n:Person)-[r]->()
+WHERE n.name='Andy' AND type(r)=~ 'K.*'
+RETURN type(r), r.since
+-> 관계레이블을 찾는 함수는 type
+type(r)	r.since
+"KNOWS"	1999
+"KNOWS"	2012
+
+-----
+6.1. 단순 존재 하위 쿼리
+MATCH (person:Person)
+WHERE EXISTS {
+  MATCH (person)-[:HAS_DOG]->(:Dog)
+}
+RETURN person.name as name
+->
+name
+"Andy"
+"Peter"
+
+-----
+6.3. 존재하는 하위 쿼리 중첩
+MATCH (person:Person)
+WHERE EXISTS {
+  MATCH (person)-[:HAS_DOG]->(dog:Dog)
+  WHERE EXISTS {
+    MATCH (dog)-[:HAS_TOY]->(toy:Toy)
+    WHERE toy.name = 'Banana'
+  }
+}
+RETURN person.name as name
+->그림처럼 그냥 쭉 써면 쿼리가 되네
+
+-----
+7.1. IN운영자
+MATCH (a:Person)
+WHERE a.name IN ['Peter', 'Timothy']
+RETURN a.name, a.age
+
+-----
+8.2. true속성이 누락 된 경우 기본값
+MATCH (n:Person)
+WHERE n.belt = 'white' OR n.belt IS NULL RETURN n.name, n.age, n.belt
+ORDER BY n.name
+->belt 속성이 없는경우 NULL 사용, 
+
+-----
+8.3. 필터링null
+MATCH (person:Person)
+WHERE person.name = 'Peter' AND person.belt IS NULL RETURN person.name, person.age, person.belt
+->
+person.name	person.age	person.belt
+"Peter"	35	null
+
+-----
+9.1. 간단한 범위
+MATCH (a:Person)
+WHERE a.name >= 'Peter'
+RETURN a.name, a.age
+->알파벳으로 비교
+a.name	a.age
+"Peter"	35
+"Timothy"	25
+-> 부등호를 바꾸면(<) Andy만 나옴
+
+-----
+9.2. 복합 범위
+MATCH (a:Person)
+WHERE a.name > 'Andy' AND a.name < 'Timothy'
+RETURN a.name, a.age
+->
+a.name	a.age
+"Peter"	35
