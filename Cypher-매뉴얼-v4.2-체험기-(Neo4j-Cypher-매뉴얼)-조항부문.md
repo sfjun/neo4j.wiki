@@ -979,3 +979,82 @@ RETURN n.name AS name
 UNION
 MATCH (n:Movie)
 RETURN n.title AS name
+
+CSV로드
+=====
+메모장으로 artist.csv 생성
+생성위치는 C:\neo\neo4jDatabases\database-16496f68-8979-4526-b858-1562a6fcd3e4\installation-4.1.0\import
+1,ABBA,1992
+2,Roxette,1986
+3,Europe,1979
+4,The Cardigans,1992
+
+---
+->(오류)교재엔 artists.csv로 's'가 붙어 있음
+파일생성은 's'없이 하고 로드할때는 s가 붙어 있음 조심
+
+---
+3. CSV 파일에서 데이터 가져 오기
+LOAD CSV FROM 'File:///artist.csv' AS line
+CREATE (:Artist { name: line[1], year: toInteger(line[2])})
+->
+Added 4 labels, created 4 nodes, set 8 properties, completed after 82 ms.
+
+-----
+4. 헤더가 포함 된 CSV 파일에서 데이터 가져 오기
+
+LOAD CSV WITH HEADERS FROM 'File:///artist-with-headers.csv' AS line
+CREATE (:Artist { name: line.Name, year: toInteger(line.Year)})
+->Added 4 labels, created 4 nodes, set 8 properties, completed after 14 ms. 
+LOAD CSV WITH HEADERS FROM 으로 표기해야
+
+-----
+5. 사용자 정의 필드 구분 기호를 사용하여 CSV 파일에서 데이터 가져 오기
+
+LOAD CSV FROM 'File:///artists-fieldterminator.csv' AS line FIELDTERMINATOR ';'
+CREATE (:Artist { name: line[1], year: toInteger(line[2])})
+
+-----
+6. 많은 양의 데이터 가져 오기
+
+:auto USING PERIODIC COMMIT
+LOAD CSV FROM 'File:///artist.csv' AS line
+CREATE (:Artist { name: line[1], year: toInteger(line[2])})
+->:auto 추가하여 사용
+
+-----
+7. 주기적 커밋 비율 설정
+:auto USING PERIODIC COMMIT 500
+LOAD CSV FROM 'File:///artist.csv' AS line
+CREATE (:Artist { name: line[1], year: toInteger(line[2])})
+-> 500개 단위로 자동 저장하면서...
+
+-----
+8. 이스케이프 된 문자가 포함 된 데이터 가져 오기
+LOAD CSV FROM 'File:///artists-with-escaped-char.csv' AS line
+CREATE (a:Artist { name: line[1], year: toInteger(line[2])})
+RETURN a.name AS name, a.year AS year, size(a.name) AS size
+->그냥 가져올때와 차이가 없는데...
+
+LOAD CSV FROM 'File:///artist.csv' AS line
+CREATE (:Artist { name: line[1], year: toInteger(line[2])})
+
+-----
+9. LOAD CSV와 함께 linenumber () 사용
+
+LOAD CSV FROM 'File:///artist.csv' AS line
+CREATE (a:Artist { name: line[1], year: toInteger(line[2])})
+RETURN linenumber() AS number, a.name, a.year
+->
+number	a.name	a.year
+1	"ABBA"	1992
+2	"Roxette"	1986
+3	"Europe"	1979
+4	"The Cardigans"	1992
+
+-----
+10. LOAD CSV와 함께 file () 사용
+
+LOAD CSV FROM 'File:///artist.csv' AS line
+RETURN DISTINCT file() AS path
+->뭐지...path를 알려구
