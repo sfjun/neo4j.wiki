@@ -1,4 +1,5 @@
 Neo4j Cypher 매뉴얼 v4.2-syntax
+참조사이트)https://neo4j.com/docs/cypher-manual/current/syntax/
 =====
 예제생성
 CREATE (a:A {name: 'Alice', eyes: 'brown', age: 38})-[:KNOWS]-> (c:C {name: 'Charlie', eyes: 'green', age: 53})-[:KNOWS]->(d:D {name: 'Daniel', eyes: 'brown' }), (a)-[:KNOWS]->(b:B {name: 'Bob', eyes: 'blue', age: 25})-[:KNOWS]->(d),(b)-[:MARRIED]->(e:E {array: ['one', 'two', 'three'], name: 'Eskil', eyes: 'blue', age: 41})
