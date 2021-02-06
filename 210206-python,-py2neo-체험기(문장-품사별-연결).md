@@ -1,5 +1,5 @@
 
-Py2neo 핸드북 참조사이트
+Py2neo 핸드북
 https://py2neo.readthedocs.io/en/latest/index.html
 =====
 neo 드라이버 용인듯
@@ -59,50 +59,28 @@ query = "MATCH (user:User{id:$user_id, name: $name}) MATCH (user)-[rout]->() WIT
 
 graph.run(query, parameters= {"user_id": 1, "name": "Vivek"}).data()
 
+
+puc 제거 함수 생성
 ---
-노드와 관계를 생성
-+노드 카운트까지 
----
-for okt_pos in okt_pos_set:
-    #노드 생성
-    for i,a in enumerate(okt_pos):
-        # print(i,a)  
-        if a[1] not in ['Josa']:
-            query = f"""
-            MERGE (w{str(i)}:{a[1]} {{name: '{a[0]}' }}) 
-            ON CREATE SET w{str(i)}.count =1 
-            ON MATCH SET w{str(i)}.count = w{str(i)}.count + 1 
-            RETURN "Node OK"
-            """
-            # print(query)
-            result= graph.run(query)
-            print(result)
-
-    #관계생성        
-    for i,a in enumerate(okt_pos):
-        # print(i,a)  
-        if a[1] in ['Josa']:
-            query = f"""
-            MATCH (a), (b) 
-            WHERE a.name = '{okt_pos[i-1][0]}' AND b.name= '{okt_pos[i+1][0]}' 
-            MERGE (a)-[r:{a[1]} {{name:'{a[0]}'}}]->(b) 
-            ON CREATE SET r.count =1 
-            ON MATCH SET r.count = r.count + 1 
-            RETURN 'R-OK'
-            """
-            print(query)
-            result= graph.run(query)
-            print(result)
+def punc_remo(y):
+    z = []
+    for i, x in enumerate(y):
+        if x[1] not in ['Punctuation']:
+            z.append(x)
+    return z
 
 
-조사만 관계로 나머진 Next로 연결
+노드생성, 관계생성
+워드 카운트 설정
+punctuation 제거함수 생성
 ---
 for okt_pos in okt_pos_set:
+    okt_pos = punc_remo(okt_pos)
     print(okt_pos)
     #노드 생성
     for i,a in enumerate(okt_pos):
         # print(i,a)  
-        if a[1] not in ['Josa']:
+        if a[1] not in ['Josa', 'Punctuation']:
             print(i, a)
             query = f"""
             MERGE (w{str(i)}:{a[1]} {{name: '{a[0]}' }}) 
@@ -120,7 +98,8 @@ for okt_pos in okt_pos_set:
             print("관계", i, a)
             query = f"""
             MATCH (a), (b) 
-            WHERE a.name = '{okt_pos[i-1][0]}' AND b.name= '{okt_pos[i+1][0]}' 
+            WHERE a.name = '{okt_pos[i-1][0]}' 
+            AND b.name= '{okt_pos[i+1][0]}' 
             MERGE (a)-[r:{a[1]} {{name:'{a[0]}'}}]->(b) 
             ON CREATE SET r.count =1 
             ON MATCH SET r.count = r.count + 1 
@@ -130,11 +109,11 @@ for okt_pos in okt_pos_set:
             print("관계", i, a, "ok")            
 
         elif i > 0  and i < len(okt_pos) - 2 :
-            print("관계2", i, a)
-            
+            print("관계2", i, a)            
             query = f"""
             MATCH (a), (b) 
-            WHERE a.name = '{okt_pos[i-1][0]}' AND b.name= '{okt_pos[i][0]}' 
+            WHERE a.name = '{okt_pos[i-1][0]}' 
+            AND b.name= '{okt_pos[i][0]}' 
             MERGE (a)-[r:Next {{name:'NEXT'}}]->(b) 
             ON CREATE SET r.count =1 
             ON MATCH SET r.count = r.count + 1 
@@ -147,7 +126,8 @@ for okt_pos in okt_pos_set:
             print("관계3", i, a)
             query = f"""
             MATCH (a), (b) 
-            WHERE a.name = '{okt_pos[i][0]}' AND b.name= '{okt_pos[i+1][0]}' 
+            WHERE a.name = '{okt_pos[i][0]}' 
+            AND b.name= '{okt_pos[i+1][0]}' 
             MERGE (a)-[r:Next {{name:'NEXT'}}]->(b) 
             ON CREATE SET r.count =1 
             ON MATCH SET r.count = r.count + 1 
