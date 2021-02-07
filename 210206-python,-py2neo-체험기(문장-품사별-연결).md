@@ -81,7 +81,6 @@ for okt_pos in okt_pos_set:
     for i,a in enumerate(okt_pos):
         # print(i,a)  
         if a[1] not in ['Josa', 'Punctuation']:
-            print(i, a)
             query = f"""
             MERGE (w{str(i)}:{a[1]} {{name: '{a[0]}' }}) 
             ON CREATE SET w{str(i)}.count =1 
@@ -89,13 +88,12 @@ for okt_pos in okt_pos_set:
             RETURN "Node OK"
             """
             graph.run(query)
-            print(i, a, "ok")
+            print("노드생성", i, a, "ok")
 
     #관계생성        
     for i,a in enumerate(okt_pos):
         # print(i,a)  
         if i > 0 and a[1] in ['Josa']:
-            print("관계", i, a)
             query = f"""
             MATCH (a), (b) 
             WHERE a.name = '{okt_pos[i-1][0]}' 
@@ -106,34 +104,32 @@ for okt_pos in okt_pos_set:
             RETURN 'R-OK'
             """
             graph.run(query)
-            print("관계", i, a, "ok")            
+            print(f"관계결과, {okt_pos[i-1][0]}-{okt_pos[i+1][0]}, ok")            
 
         elif i > 0  and i < len(okt_pos) - 2 :
-            print("관계2", i, a)            
             query = f"""
             MATCH (a), (b) 
             WHERE a.name = '{okt_pos[i-1][0]}' 
             AND b.name= '{okt_pos[i][0]}' 
-            MERGE (a)-[r:Next {{name:'NEXT'}}]->(b) 
+            MERGE (a)-[r:{okt_pos[i][1]} {{name:'NEXT'}}]->(b) 
             ON CREATE SET r.count =1 
             ON MATCH SET r.count = r.count + 1 
             RETURN 'R-OK'
             """
             graph.run(query)
-            print("관계2", i, a,"ok")
+            print(f"관계2, {okt_pos[i-1][0]}-{okt_pos[i][0]} ok")
             
-        elif i < len(okt_pos) - 1 :
-            print("관계3", i, a)
+        elif i == len(okt_pos) - 1 :
             query = f"""
             MATCH (a), (b) 
             WHERE a.name = '{okt_pos[i][0]}' 
             AND b.name= '{okt_pos[i+1][0]}' 
-            MERGE (a)-[r:Next {{name:'NEXT'}}]->(b) 
+            MERGE (a)-[r:{okt_pos[i+1][1]} {{name:'NEXT'}}]->(b) 
             ON CREATE SET r.count =1 
             ON MATCH SET r.count = r.count + 1 
             RETURN 'R-OK'
             """
             graph.run(query)
-            print("관계3", i, a)
+            print(f"관계3, {okt_pos[i][0]}-{okt_pos[i+1][0]} 오케이")
             
 
