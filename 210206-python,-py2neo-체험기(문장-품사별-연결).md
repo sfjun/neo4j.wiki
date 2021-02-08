@@ -41,7 +41,6 @@ index로 value 접근
 query_string = "MATCH (a) - [:%s]-> (b) WHERE b.name = {y} RETURN b.name " % (x)
 
 ---
-0
 
 Cypher는 쿼리 매개 변수로 관계 유형을 허용하지 않습니다.
 여기서 x를 매개 변수로 전달할 수 없습니다 . 파이썬에서 x 를 매개 변수로 사용하여
@@ -70,66 +69,48 @@ def punc_remo(y):
     return z
 
 
-노드생성, 관계생성
+노드, 관계 동시 생성
 워드 카운트 설정
 punctuation 제거함수 생성
 ---
-for okt_pos in okt_pos_set:
-    okt_pos = punc_remo(okt_pos)
-    print(okt_pos)
-    #노드 생성
-    for i,a in enumerate(okt_pos):
-        # print(i,a)  
-        if a[1] not in ['Josa', 'Punctuation']:
-            query = f"""
-            MERGE (w{str(i)}:{a[1]} {{name: '{a[0]}' }}) 
-            ON CREATE SET w{str(i)}.count =1 
-            ON MATCH SET w{str(i)}.count = w{str(i)}.count + 1 
-            RETURN "Node OK"
-            """
-            graph.run(query)
-            print("노드생성", i, a, "ok")
-
-    #관계생성        
-    for i,a in enumerate(okt_pos):
-        # print(i,a)  
-        if i > 0 and a[1] in ['Josa']:
-            query = f"""
-            MATCH (a), (b) 
-            WHERE a.name = '{okt_pos[i-1][0]}' 
-            AND b.name= '{okt_pos[i+1][0]}' 
-            MERGE (a)-[r:{a[1]} {{name:'{a[0]}'}}]->(b) 
-            ON CREATE SET r.count =1 
-            ON MATCH SET r.count = r.count + 1 
-            RETURN 'R-OK'
-            """
-            graph.run(query)
-            print(f"관계결과, {okt_pos[i-1][0]}-{okt_pos[i+1][0]}, ok")            
-
-        elif i > 0  and i < len(okt_pos) - 2 :
-            query = f"""
-            MATCH (a), (b) 
-            WHERE a.name = '{okt_pos[i-1][0]}' 
-            AND b.name= '{okt_pos[i][0]}' 
-            MERGE (a)-[r:{okt_pos[i][1]} {{name:'NEXT'}}]->(b) 
-            ON CREATE SET r.count =1 
-            ON MATCH SET r.count = r.count + 1 
-            RETURN 'R-OK'
-            """
-            graph.run(query)
-            print(f"관계2, {okt_pos[i-1][0]}-{okt_pos[i][0]} ok")
-            
-        elif i == len(okt_pos) - 1 :
-            query = f"""
-            MATCH (a), (b) 
-            WHERE a.name = '{okt_pos[i][0]}' 
-            AND b.name= '{okt_pos[i+1][0]}' 
-            MERGE (a)-[r:{okt_pos[i+1][1]} {{name:'NEXT'}}]->(b) 
-            ON CREATE SET r.count =1 
-            ON MATCH SET r.count = r.count + 1 
-            RETURN 'R-OK'
-            """
-            graph.run(query)
-            print(f"관계3, {okt_pos[i][0]}-{okt_pos[i+1][0]} 오케이")
-            
-
+#노드 관계 동시 생성
+#
+for sent in sent_pos:
+    print(sent)
+    okt_pos = [x for i, x in enumerate (sent) if x [1] not in [ 'Punctuation']]         
+    for i in range(0, len(okt_pos)-1): # 마지막 전까지만 가져오기 오기 위해 len 적용 
+        # print(okt_pos[i])
+        
+        if okt_pos[i][1] in ['Josa']:
+            print(f"조사스킵, {okt_pos[i][1]}, ok")
+        else :
+            if okt_pos[i+1][1] not in ['Josa']:
+                query = f"""
+                MERGE (a:{okt_pos[i][1]} {{name: '{okt_pos[i][0]}'}}) 
+                ON CREATE SET a.count =1 
+                ON MATCH SET a.count = a.count + 1
+                MERGE (b:{okt_pos[i+1][1]} {{name: '{okt_pos[i+1][0]}'}})         
+                ON CREATE SET b.count =1 
+                ON MATCH SET b.count = b.count + 1
+                MERGE (a)-[r:NEXT]->(b) 
+                ON CREATE SET r.count =1 
+                ON MATCH SET r.count = r.count + 1 
+                """
+                graph.run(query)
+                # print(query)
+                print(f"관계결과, {okt_pos[i][1]}-{okt_pos[i+1][1]}, ok")
+            else : # Josa 인 경우
+                query = f"""
+                MERGE (a:{okt_pos[i][1]} {{name: '{okt_pos[i][0]}'}})
+                ON CREATE SET a.count =1 
+                ON MATCH SET a.count = a.count + 1 
+                MERGE (b:{okt_pos[i+2][1]} {{name: '{okt_pos[i+2][0]}'}})
+                ON CREATE SET b.count =1 
+                ON MATCH SET b.count = b.count + 1         
+                MERGE (a)-[r:{okt_pos[i+1][0]} {{name: '{okt_pos[i+1][0]}'}}]->(b) 
+                ON CREATE SET r.count =1 
+                ON MATCH SET r.count = r.count + 1 
+                """
+                graph.run(query)
+                # print(query)
+                print(f"관계결과, {okt_pos[i][1]}-{okt_pos[i+2][1]}, ok")    
