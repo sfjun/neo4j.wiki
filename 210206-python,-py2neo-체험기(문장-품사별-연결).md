@@ -59,20 +59,8 @@ query = "MATCH (user:User{id:$user_id, name: $name}) MATCH (user)-[rout]->() WIT
 graph.run(query, parameters= {"user_id": 1, "name": "Vivek"}).data()
 
 
-puc 제거 함수 생성
----
-def punc_remo(y):
-    z = []
-    for i, x in enumerate(y):
-        if x[1] not in ['Punctuation']:
-            z.append(x)
-    return z
+====
 
-
-노드, 관계 동시 생성
-워드 카운트 설정
-punctuation 제거함수 생성
----
 #노드 관계 동시 생성
 #
 for sent in sent_pos:
