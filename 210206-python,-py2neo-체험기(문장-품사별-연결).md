@@ -58,17 +58,38 @@ query = "MATCH (user:User{id:$user_id, name: $name}) MATCH (user)-[rout]->() WIT
 
 graph.run(query, parameters= {"user_id": 1, "name": "Vivek"}).data()
 
-
+import
 ====
+pip install --upgrade pip
+pip install py2neo
+pip install konlpy
 
-#노드 관계 동시 생성
-#
-for sent in sent_pos:
-    print(sent)
-    okt_pos = [x for i, x in enumerate (sent) if x [1] not in [ 'Punctuation']]         
-    for i in range(0, len(okt_pos)-1): # 마지막 전까지만 가져오기 오기 위해 len 적용 
-        # print(okt_pos[i])
-        
+from py2neo import Graph
+from konlpy.tag import *
+from konlpy.tag import Okt
+
+graph = Graph("bolt://localhost:7687", auth=("neo4j", "gd00!"))
+okt = Okt()
+
+
+data 준비
+===
+sent_set = ["아버지가 가방에 들어가신다", "엄마는 가방에서 나오신다", "큰 삼촌은 가방을 사가지고 오셨다", "ㅋㅋㅋ, 매우 큰 가방을 왜 사왔어?","이모는 브랜드 가방을 열심히 사모은다."]
+
+okt_pos_set = []
+
+for sent in sent_set: 
+    okt_pos_set.append(okt.pos(sent))
+
+print(okt_pos_set)
+
+조사를 관계로 처리하고 neo4j로 실행 
+===
+for sent_pos in okt_pos_set:
+    print (sent_pos) 
+    okt_pos = [x for i, x in enumerate (sent_pos) if x [1] not in [ 'Punctuation']]
+    for i in range (0, len (okt_pos) -1) : # 마지막 전까지만 
+
         if okt_pos[i][1] in ['Josa']:
             print(f"조사스킵, {okt_pos[i][1]}, ok")
         else :
@@ -101,4 +122,4 @@ for sent in sent_pos:
                 """
                 graph.run(query)
                 # print(query)
-                print(f"관계결과, {okt_pos[i][1]}-{okt_pos[i+2][1]}, ok")    
+                print(f"관계결과, {okt_pos[i][1]}-{okt_pos[i+2][1]}, ok")  
