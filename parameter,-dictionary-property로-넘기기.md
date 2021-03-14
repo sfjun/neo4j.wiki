@@ -1,3 +1,9 @@
+python의 dict 상태로 넘길수는 없는다.?
+
+아래는 매개변수 자료를 활용하고 node의 property로 넘기는 작업이 가능하다.
+
+================================================================================================
+
 https://stackoverflow.com/questions/61791905/how-to-use-dictionary-parameters-in-python-neo4j
 
 First try to create a query with properties.
@@ -48,4 +54,7 @@ RETURN n
 =====
 
 pa = {'prop' : {'std_code': 'KR7098120009', 'short_code': '098120', 'stock_nm': '(주)마이크로컨텍솔루션', 'stock_nm2': '마이크로컨텍솔', 'stock_en_nm': 'Micro Contact Solution Co.,Ltd.', 'start_dt': '2008/09/23', 'market_type': 'KOSDAQ', 'stock_type': '보통주', 'organ': '벤처기업부', 'stock_display_price': '500', 'stock_start_count': '8312766'}}
+
+query = "CREATE (s:Stock) SET s = $prop RETURN u.std_code"
+
 graph.run(query, pa)
