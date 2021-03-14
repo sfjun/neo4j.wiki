@@ -58,3 +58,19 @@ pa = {'prop' : {'std_code': 'KR7098120009', 'short_code': '098120', 'stock_nm': 
 query = "CREATE (s:Stock) SET s = $prop RETURN u.std_code"
 
 graph.run(query, pa)
+
+=====
+
+import sys
+import csv
+from py2neo import Graph, Node, Relationship  # pip install py2neo
+
+graph = Graph("http://localhost:7474", username="neo4j", password='123')
+with open('./전종목data_4911_20210314.csv', 'r',) as f:
+    reader = csv.DictReader(f)
+    for index, read in enumerate(reader):
+        pa['prop'] = read
+        s1 = 'CREATE (s:Stock) SET s= $prop'
+        print(s1)
+        p1 = graph.run(s1, pa)
+        
