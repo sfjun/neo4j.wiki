@@ -1,0 +1,51 @@
+https://stackoverflow.com/questions/61791905/how-to-use-dictionary-parameters-in-python-neo4j
+
+First try to create a query with properties.
+
+query = "MATCH (u:User {{ {properties} }}) RETURN u.name"
+{properties} will be replaced by string formating, while the {{ ... }} will be converted to single brackets {..} during string formating.
+
+Define your paramters: warning remember that in python, dictionnary keys must be string (well, not only, but in this case yes)
+
+parameters = {"id": 1, "name": "Toto"}
+Create the properties list for py2neo:
+
+properties = ', '.join('{0}: ${0}'.format(n) for n in parameters)
+Format your query:
+
+query2 = query.format(properties=properties)
+print(query2)
+query2 now look like this:
+
+MATCH (u:User { id: $id, name: $name }) RETURN u.name
+Finally, you can run query2 with parameters:
+
+r = graph.run(query2, parameters=parameters)
+print(r.data())
+Note that we could have fully formatted the string to inject the parameters there, but I prefer to let py2neo perform the necessary checks there.
+
+=====
+https://neo4j.com/docs/cypher-manual/current/syntax/parameters/
+
+6. 속성을 사용하여 여러 노드 만들기
+{
+  "props" : [ {
+    "awesome" : true,
+    "name" : "Andy",
+    "position" : "Developer"
+  }, {
+    "children" : 3,
+    "name" : "Michael",
+    "position" : "Developer"
+  } ]
+}
+
+UNWIND $props AS properties
+CREATE (n:Person)
+SET n = properties
+RETURN n
+
+=====
+
+pa = {'prop' : {'std_code': 'KR7098120009', 'short_code': '098120', 'stock_nm': '(주)마이크로컨텍솔루션', 'stock_nm2': '마이크로컨텍솔', 'stock_en_nm': 'Micro Contact Solution Co.,Ltd.', 'start_dt': '2008/09/23', 'market_type': 'KOSDAQ', 'stock_type': '보통주', 'organ': '벤처기업부', 'stock_display_price': '500', 'stock_start_count': '8312766'}}
+graph.run(query, pa)
