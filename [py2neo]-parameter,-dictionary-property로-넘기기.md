@@ -76,11 +76,18 @@ with open('./전종목data_4911_20210314.csv', 'r',) as f:
 py2neo --> neo4j 
 python) 데이터 가공  v_dict = { a_list: [{b:c, d:e}, {b:c, d:e}, {b:c, d:e}] } 구조화
 
-query = "UNWIND $a_list AS lst Merge(a:Lable) SET lst
+query = "UNWIND $a_list AS lst Merge(a:Lable) SET lst  # 변수 접수할때 $ 사용
+tx.run(query, v_dict) # v_dict map의 첫번째 a_list를 활용하여 사용 
 
---> 변수 넘길때 $ 사용 
-
-
+---
+query =f"""
+   MERGE (a {{name: '{text[0]}'}}))  # 직접 적용시 '{변수}'로 처리, f-string format 활용
+   ON CREATE SET a.count= 1 ON MERGE SET a.count += 1 # +=1 잘안되는 경향이 안될때 a.count = acount + 1
+   UNWIND $a_list AS lst Merge(a:Lable) SET lst # 넘길때 $사용
+   MERGE (b {{name: lst['key']}})  # 배열안이 map이라 key값을 던져야
+   ON CREATE SET b= lst, b.count= 1 ON MERGE SET b.count = b.count + 1  # SET 할때 먼저 처리 전체 property를 먼저 처리하고 이후 count를 처리해야 함 
+   """
+----
 
 
 
