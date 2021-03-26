@@ -1,9 +1,7 @@
-python의 dict 상태로 넘길수는 없는다.?
+python의 dict 상태로 넘길수는 없다.?
 
 아래는 매개변수 자료를 활용하고 node의 property로 넘기는 작업이 가능하다.
-
 ================================================================================================
-
 https://stackoverflow.com/questions/61791905/how-to-use-dictionary-parameters-in-python-neo4j
 
 First try to create a query with properties.
@@ -74,3 +72,15 @@ with open('./전종목data_4911_20210314.csv', 'r',) as f:
         print(s1)
         p1 = graph.run(s1, pa)
         
+=====
+py2neo --> neo4j 
+python) 데이터 가공  v_dict = { a_list: [{b:c, d:e}, {b:c, d:e}, {b:c, d:e}] } 구조화
+
+query = "UNWIND $a_list AS lst Merge(a:Lable) SET lst
+
+--> 변수 넘길때 $ 사용 
+
+
+
+
+
