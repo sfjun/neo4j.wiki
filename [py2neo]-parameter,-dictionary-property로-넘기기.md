@@ -82,12 +82,22 @@ tx.run(query, v_dict) # v_dict map의 첫번째 a_list를 활용하여 사용
 ---
 query =f"""
    MERGE (a {{name: '{text[0]}'}}))  # 직접 적용시 '{변수}'로 처리, f-string format 활용
-   ON CREATE SET a.count= 1 ON MERGE SET a.count += 1 # +=1 잘안되는 경향이 안될때 a.count = acount + 1
+   ON CREATE SET a.count= 1 ON MERGE SET a.count += 1 # += 1 은 숫자 인경우만
    UNWIND $a_list AS lst Merge(a:Lable) SET lst # 넘길때 $사용
    MERGE (b {{name: lst['key']}})  # 배열안이 map이라 key값을 던져야
    ON CREATE SET b= lst, b.count= 1 ON MERGE SET b.count = b.count + 1  # SET 할때 먼저 처리 전체 property를 먼저 처리하고 이후 count를 처리해야 함 
    """
 ----
+배열 추가 건
+MATCH (n)
+WHERE n.name = 'jun'
+SET n.name = n.name + ['kun'] # ['jun','kun'] , +[]와 ''는 다른 이야기
+n.name = n.name +'kun' # 'junkun' 헉
+----
+라벨 추가 건
+
+
+
 
 
 
