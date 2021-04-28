@@ -9,6 +9,10 @@ Neo4j 다운로드 센터, neo4j-graph-data-science-[version].jar 파일, $NEO4J
 
 https://neo4j.com/download-center/#algorithms
 
+neo4j db버전, gds 버전, 자바 버전 비교
+https://github.com/neo4j/graph-data-science
+
+
 #neo4j.conf 셋업
 dbms.security.procedures.whitelist = gds.*
 dbms.security.procedures.unrestricted = gds.*
