@@ -15,6 +15,7 @@ ON CREATE SET reportCard += grades
 
 
 == on match set 에서 변수 추가하기, coalesce 활용
+on match set r.횟수 = r.횟수 + 1 의경우 r.횟수가 존재하지 않으면 작동 불가
 r.횟수가 생성되지 않았을때 중간부터 시작하기??
 
 ----
