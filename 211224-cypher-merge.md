@@ -3,16 +3,23 @@ https://neo4j.com/developer/kb/understanding-how-merge-works/
 
 == map 처리
 노드의 속성이 모두 map 스타일이기 때문에 속성항목에 map을 설정하는것은 불가, [[]] 중첩 배열도 사용할수 없음
-생성 map이 노드(관계) +=로 추가만 가능
-노드의 속성항목이 key값으로 생성 가능 
+생성 map이 노드(관계) +=로 추가만 가능(노드,관계의 속성, 값의 형태로 직접 붙이는 거만 가능)
+즉, 노드의 속성항목이 map의 key값으로 생성 가능 
 
 ----
 with {수학:100, 영어:99, 국어:50} as grades
 MATCH (student:Student{id:123})
 MERGE (student)-[:EARNED]->(reportCard:ReportCard{term:'Spring2017'})
 ON CREATE SET reportCard += grades
+RETURN reportCard
 ----
-
+>>
+ReportCard
+<id>	9
+term	Spring2017
+국어	50
+수학	100
+영어	99
 
 == on match set 에서 변수 추가하기, coalesce 활용
 on match set r.횟수 = r.횟수 + 1 의경우 r.횟수가 존재하지 않으면 작동 불가
