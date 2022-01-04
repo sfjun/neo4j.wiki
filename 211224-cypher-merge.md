@@ -1,6 +1,16 @@
 =사이퍼 병합
 https://neo4j.com/developer/kb/understanding-how-merge-works/
 
+== map 스타일 string 배열을 조회 후 분해
+with ['{"a":42,"b":"foo","c":[1,2,3]}', '{"a":42,"b":"foo","c":[1,2,3]}'] as aa
+unwind aa as cc //풀어 각개로 
+with apoc.convert.fromJsonMap(cc) // map으로 convert
+with collect(cc.a) // 배열로 합치기
+
+
+apoc.convert.fromJsonMap('{"a":42,"b":"foo","c":[1,2,3]}'[,'json-path', '경로 옵션'])
+
+
 == map 처리
 노드의 속성이 모두 map 스타일이기 때문에 속성항목에 map을 설정하는것은 불가, [[]] 중첩 배열도 사용할수 없음
 생성 map이 노드(관계) +=로 추가만 가능(노드,관계의 속성, 값의 형태로 직접 붙이는 거만 가능)
