@@ -3,10 +3,9 @@ https://neo4j.com/developer/kb/understanding-how-merge-works/
 
 == map 스타일 string 배열을 조회 후 분해
 with ['{"a":42,"b":"foo","c":[1,2,3]}', '{"a":42,"b":"foo","c":[1,2,3]}'] as aa
-unwind aa as cc //풀어 각개로 
-with apoc.convert.fromJsonMap(cc) // map으로 convert
+unwind aa as cc //배열 항목별로 풀어 각개로 
+with apoc.convert.fromJsonMap(cc) // string 타입을 map으로 convert
 with collect(cc.a) // 배열로 합치기
-
 
 apoc.convert.fromJsonMap('{"a":42,"b":"foo","c":[1,2,3]}'[,'json-path', '경로 옵션'])
 
