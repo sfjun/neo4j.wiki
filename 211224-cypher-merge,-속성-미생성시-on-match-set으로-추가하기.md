@@ -39,9 +39,15 @@ merge (student:Student{id:456})
 merge (spring:Term{name:'Spring2017'})
 merge (class:Class{name:'Cypher101'})
 merge (class)-[r:FOR_TERM]->(spring)
-on match set r.횟수 = coalesce(r.횟수,1) + 1, r.업데이트= '고고2'
+on match set r.횟수 = coalesce(r.횟수,0) + 1, r.업데이트= '고고2'
 MERGE (student)-[:ENROLLED_IN]->(class)
 ----
+횟수라 "0" 부터 시작하면 첫 매치때 부터 값을 바로 계산하여 default가 "1"인것 처럼 처리가 가능
+
+문자열인 경우는
+with 'aa' as aa
+on match set r.리스트 = coalesce(r.횟수,aa) + ['bb'] , r.업데이트= '고고2'
+로 찍어면 default가 ['aa', 'bb']로 찍혀서 자국이 남는 현상이 발생
 
 
 == 기타
